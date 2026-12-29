@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "495108318697",
+    "project_id": "hostelbite-8433e",
+    "storage_bucket": "hostelbite-8433e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:495108318697:android:6eadbf30d32ee149c01778",
+        "android_client_info": {
+          "package_name": "com.example.hostel_bite"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC8xCXnvvOeY4zizWq8jeTAjNLiKznPcw8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
