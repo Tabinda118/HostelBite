@@ -10,6 +10,7 @@ import 'package:hostel_bite/repositories/auth_repository.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:hostel_bite/screens/chef/notifications_screen.dart';
 
 class ChefProfileScreen extends StatefulWidget {
   const ChefProfileScreen({super.key});
@@ -301,7 +302,14 @@ class _ChefProfileScreenState extends State<ChefProfileScreen> {
                 context,
                 icon: Icons.notifications_outlined,
                 title: 'Notifications',
-                onTap: () => _showDemoSnack(context, 'Notifications (demo)'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const NotificationsScreen(),
+                    ),
+                  );
+                },
               ),
               _buildMenuRow(
                 context,

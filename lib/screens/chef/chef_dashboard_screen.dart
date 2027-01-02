@@ -19,6 +19,7 @@ import '../../widgets/meal_image.dart';
 import '../../blocs/order_bloc/order_bloc.dart';
 import '../../blocs/order_bloc/order_event.dart';
 import '../../blocs/order_bloc/order_state.dart';
+import 'package:hostel_bite/screens/chef/notifications_screen.dart';
 
 
 
@@ -199,10 +200,10 @@ class _ChefDashboardScreenState extends State<ChefDashboardScreen> {
         ),
         GestureDetector(
           onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('No new notifications'),
-                backgroundColor: AppColors.orange,
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const NotificationsScreen(),
               ),
             );
           },
@@ -220,7 +221,11 @@ class _ChefDashboardScreenState extends State<ChefDashboardScreen> {
                 ),
               ],
             ),
-            child: const Icon(Icons.notifications_outlined, color: AppColors.orange, size: 20),
+            child: const Icon(
+              Icons.notifications_outlined,
+              color: AppColors.orange,
+              size: 20,
+            ),
           ),
         ),
       ],

@@ -15,6 +15,7 @@ class OrderModel {
   final String notes;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String deliveryAddress;
 
   OrderModel({
    required this.id,
@@ -27,10 +28,14 @@ class OrderModel {
    this.notes='',
    required this.createdAt,
     required this.updatedAt,
+    this.deliveryAddress = '',
 });
 
   //
-  OrderModel copyWith({String? status}) {
+  OrderModel copyWith({
+    String? status,
+    String? deliveryAddress,
+  }) {
     return OrderModel(
       id: id,
       customerId: customerId,
@@ -42,6 +47,7 @@ class OrderModel {
       notes: notes,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      deliveryAddress: deliveryAddress ?? this.deliveryAddress,
     );
   }
 
@@ -59,6 +65,7 @@ class OrderModel {
       'notes':notes,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
+      'deliveryAddress': deliveryAddress,
     };
   }
 //yeh method firestore ka hai
@@ -76,6 +83,7 @@ class OrderModel {
       'notes': notes,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
+      'deliveryAddress': deliveryAddress,
     };
   }
 
@@ -95,6 +103,7 @@ class OrderModel {
         notes: map['notes']??'',
         createdAt: DateTime.tryParse(map['createdAt']??'')?? DateTime.now(),
       updatedAt: DateTime.tryParse(map['updatedAt'] ?? '') ?? DateTime.now(),
+      deliveryAddress: map['deliveryAddress'] ?? '',
 
     );
   }
@@ -120,6 +129,8 @@ class OrderModel {
       notes: map['notes'] ?? '',
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (map['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      deliveryAddress: map['deliveryAddress'] ?? '',
+
     );
   }
 

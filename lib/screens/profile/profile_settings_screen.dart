@@ -16,6 +16,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:hostel_bite/repositories/order_repository.dart';
+import 'package:hostel_bite/repositories/favorite_repository.dart';
+import 'package:hostel_bite/database/database_helper.dart';
+
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({
@@ -47,6 +51,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   TextEditingController();
 
   bool _isSavingProfile = false;
+  int _totalOrders = 0;
+  int _totalFavorites = 0;
 
 
 
@@ -56,7 +62,45 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     super.initState();
     _loadProfileData();
     _loadCustomerDetails();
+    _loadStats();
   }
+
+
+  Future<void> _loadStats() async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+
+    if (currentUser == null) return;
+
+    try {
+      // Favorites count from SQLite
+      final favoriteRepository = FavoriteRepository(
+        databaseHelper: DatabaseHelper.instance,
+      );
+
+      final favorites = await favoriteRepository.getFavorites(
+        currentUser.uid,
+      );
+
+      // Orders count from Firestore + local Draft orders
+      final orderRepository = OrderRepository(
+        databaseHelper: DatabaseHelper.instance,
+      );
+
+      final orders = await orderRepository
+          .streamOrdersFromFirestore()
+          .first;
+
+      if (!mounted) return;
+
+      setState(() {
+        _totalFavorites = favorites.length;
+        _totalOrders = orders.length;
+      });
+    } catch (e) {
+      debugPrint('Error loading profile stats: $e');
+    }
+  }
+
 
   @override
   void dispose() {
@@ -809,9 +853,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   Widget _buildStatsRow() {
     return Row(
       children: [
-        _buildStatBox('12', 'Orders'),
+        _buildStatBox(_totalOrders.toString(), 'Orders'),
         const SizedBox(width: 10),
-        _buildStatBox('3', 'Favorites'),
+        _buildStatBox(_totalFavorites.toString(), 'Favorites'),
         const SizedBox(width: 10),
         _buildStatBox('4.9', 'Rating'),
       ],

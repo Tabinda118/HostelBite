@@ -24,6 +24,7 @@ class DatabaseHelper {
       //existing database return karta hai.
       return _database!;
     }
+
     _database = await _initDB('hostel_bite.db');
     //_initDB database initialize karne wala method hoga.
     //hostel_bite.db humari database file ka naam hai.
@@ -45,7 +46,7 @@ class DatabaseHelper {
     return await openDatabase(
       // openDatabase SQLite database ko open karta hai.
       path, //path batata hai database file kahan hai.
-      version: 4, //database ki initial version hai.
+      version: 5, //database ki version hai.
       onCreate: _createDB, //ab call hoga jab database pehli baar create hoga
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -78,6 +79,13 @@ class DatabaseHelper {
 
           await db.execute(
             "ALTER TABLE menu_items ADD COLUMN prepTime TEXT NOT NULL DEFAULT ''",
+          );
+        }
+
+        // Version 5: Orders table mein deliveryAddress add karna.
+        if (oldVersion < 5) {
+          await db.execute(
+            "ALTER TABLE orders ADD COLUMN deliveryAddress TEXT NOT NULL DEFAULT ''",
           );
         }
       },
@@ -122,7 +130,8 @@ class DatabaseHelper {
         notes TEXT,
         status TEXT,
         createdAt TEXT,
-        updatedAt TEXT
+        updatedAt TEXT,
+        deliveryAddress TEXT NOT NULL DEFAULT ''
       )
     ''');
 
@@ -242,7 +251,6 @@ class DatabaseHelper {
     final db = await database;
     return await db.query('menu_items');
   }
-
 
   //3rd crud operation UPDATE (menu_item table) ka
   Future<int> updateMenuItem(

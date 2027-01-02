@@ -7,6 +7,8 @@ import 'order_state.dart';
 import 'dart:async';
 import '../../models/order_model.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import '../../services/notification_service.dart';
+import 'package:flutter/foundation.dart';
 
 class OrderBloc extends Bloc<OrderEvent, OrderState> {
   final OrderRepository orderRepository;
@@ -94,6 +96,19 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
 
           // Chef available hai: normal online order.
           await orderRepository.addOrderToFirestore(event.order);
+
+          // Order successfully save hone ke baad Chef ko notification bhejo.
+          try {
+            await NotificationService().sendNotification(
+              userId: event.order.chefId,
+              title: 'New Order Received',
+              message: 'You received a new order #${event.order.id}.',
+              type: 'new_order',
+              orderId: event.order.id,
+            );
+          } catch (e) {
+            debugPrint('NOTIFICATION ERROR: $e');
+          }
           emit(OrderAdded(event.order));
           return;
         }

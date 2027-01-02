@@ -24,7 +24,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       } else {
         cart[mealId] = {
           'meal': event.meal,
-          'quantity': 1,
+          'quantity': event.quantity,
           'portion': event.portion,
           'selectedPrice': event.selectedPrice,
           'instructions': event.instructions,

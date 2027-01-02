@@ -28,6 +28,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hostel_bite/screens/customer/cart_screen.dart';
 import 'package:hostel_bite/screens/customer/notifications_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 
 class CustomerHomeScreen extends StatefulWidget {
@@ -933,6 +934,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
 
   Widget _buildMealCard(MenuItemModel meal) {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    final customerId = currentUser?.uid ?? '';
     final name = meal.name;
     final chef = meal.chefName;
     final price = 'PKR ${meal.price.toStringAsFixed(0)}';
@@ -982,13 +985,15 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
                     return GestureDetector(
                       onTap: () {
+                        if (customerId.isEmpty) return;
+
                         if (isFavorite) {
                           context.read<FavoriteBloc>().add(
-                            RemoveFavorite('customer_demo', meal.id),
+                            RemoveFavorite(customerId, meal.id),
                           );
                         } else {
                           context.read<FavoriteBloc>().add(
-                            AddFavorites('customer_demo', meal.id),
+                            AddFavorites(customerId, meal.id),
                           );
                         }
                       },
@@ -1050,6 +1055,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                           portion: 'Full',
                           selectedPrice: meal.fullPrice.round(),
                           instructions: '',
+                          quantity: 1,
                         ));
                         Navigator.push(
                           context,

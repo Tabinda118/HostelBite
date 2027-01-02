@@ -511,15 +511,26 @@ class _MealDetailsScreenState extends State<MealDetailsScreen> {
               const SizedBox(width: 4),
 
               // Decrease Quantity
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
-                  if (_quantity > 1) {
-                    setState(() => _quantity--);
-                  }
-                },
-                icon: const Icon(Icons.remove),
-                color: AppColors.orange,
+              Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                  color: AppColors.orange,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () {
+                    if (_quantity > 1) {
+                      setState(() => _quantity--);
+                    }
+                  },
+                  icon: const Icon(
+                    Icons.remove,
+                    color: AppColors.white,
+                    size: 17,
+                  ),
+                ),
               ),
 
               // Quantity
@@ -533,15 +544,26 @@ class _MealDetailsScreenState extends State<MealDetailsScreen> {
               ),
 
               // Increase Quantity
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
-                  if (_quantity < 10) {
-                    setState(() => _quantity++);
-                  }
-                },
-                icon: const Icon(Icons.add),
-                color: AppColors.orange,
+              Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                  color: AppColors.orange,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () {
+                    if (_quantity < 10) {
+                      setState(() => _quantity++);
+                    }
+                  },
+                  icon: const Icon(
+                    Icons.add,
+                    color: AppColors.white,
+                    size: 17,
+                  ),
+                ),
               ),
 
               const SizedBox(width: 4),
@@ -556,6 +578,7 @@ class _MealDetailsScreenState extends State<MealDetailsScreen> {
                         portion: _selectedPortion,
                         selectedPrice: _selectedPrice,
                         instructions: _instructionsController.text.trim(),
+                        quantity: _quantity,
                       ),
                     );
 

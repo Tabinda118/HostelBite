@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hostel_bite/screens/customer/customer_home_screen.dart';
+import 'package:hostel_bite/screens/profile/profile_settings_screen.dart';
 import 'package:hostel_bite/utils/app_colors.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +20,8 @@ import '../../models/menu_item_model.dart';
 import '../../widgets/meal_image.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -31,6 +34,170 @@ class _CartScreenState extends State<CartScreen> {
 
 
   int deliveryFee = 60;
+  String? selectedAddress;
+
+
+  Future<void> _openProfileSettings() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProfileSettingsScreen(
+          onFavoritesTap: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
+    );
+
+    if (mounted) {
+      _showAddressSelector();
+    }
+  }
+
+  Future<void> _showAddressSelector() async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) return;
+
+    final addressesRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('addresses');
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
+      ),
+      builder: (sheetContext) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom +
+                MediaQuery.of(sheetContext).viewPadding.bottom +
+                20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Select Delivery Address',
+                style: GoogleFonts.poppins(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              StreamBuilder(
+                stream: addressesRef.snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Text('Unable to load addresses.');
+                  }
+
+                  if (!snapshot.hasData) {
+                    return const CircularProgressIndicator();
+                  }
+
+                  final docs = snapshot.data!.docs;
+
+                  if (docs.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.all(15),
+                      child: Text(
+                        'No saved addresses yet.',
+                        textAlign: TextAlign.center,
+                      ),
+                    );
+                  }
+
+                  return SizedBox(
+                    height: 220,
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: docs.length,
+                      itemBuilder: (context, index) {
+                        final address =
+                            docs[index].data()['address'] ?? '';
+
+                        return ListTile(
+                          leading: const Icon(
+                            Icons.location_on_outlined,
+                            color: AppColors.orange,
+                          ),
+                          title: Text(address),
+                          trailing: Icon(
+                            selectedAddress == address
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_off,
+                            color: AppColors.orange,
+                          ),
+                          onTap: () {
+                            setState(() {
+                              selectedAddress = address;
+                            });
+
+                            Navigator.pop(sheetContext);
+                          },
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+              const Divider(),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    Navigator.pop(sheetContext);
+                    await _openProfileSettings();
+                  },
+                  icon: const Icon(Icons.add_location_alt_outlined),
+                  label: Text(
+                    'Add New Address',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.orange,
+                    foregroundColor: AppColors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   List<MenuItemModel> get cartItems {
     final state = context.read<CartBloc>().state;
@@ -246,8 +413,6 @@ class _CartScreenState extends State<CartScreen> {
       ),
     );
   }
-
-
   Widget _buildDeliveryAddress() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,11 +429,7 @@ class _CartScreenState extends State<CartScreen> {
               ),
             ),
             GestureDetector(
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Address change (demo)')),
-                );
-              },
+              onTap: _showAddressSelector,
               child: Text(
                 'Change →',
                 style: GoogleFonts.poppins(
@@ -295,73 +456,20 @@ class _CartScreenState extends State<CartScreen> {
             ],
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: AppColors.peach,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.location_on,
-                  color: AppColors.orange,
-                  size: 18,
-                ),
+              const Icon(
+                Icons.location_on,
+                color: AppColors.orange,
+                size: 25,
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Home',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.brown,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.green.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            'Default',
-                            style: GoogleFonts.poppins(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.green,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'House 42, Street 5, Model Town',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.grey,
-                      ),
-                    ),
-                    Text(
-                      'Lahore · +92 300 1234567',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.grey,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  selectedAddress ?? 'Please select a delivery address',
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: AppColors.grey,
+                  ),
                 ),
               ),
             ],
@@ -470,6 +578,14 @@ class _CartScreenState extends State<CartScreen> {
       );
       return;
     }
+    if (selectedAddress == null || selectedAddress!.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a delivery address first.'),
+        ),
+      );
+      return;
+    }
 
     final now = DateTime.now();
 
@@ -498,6 +614,7 @@ class _CartScreenState extends State<CartScreen> {
       notes: '',
       createdAt: now,
       updatedAt: now,
+      deliveryAddress: selectedAddress!,
     );
 
     context.read<OrderBloc>().add(AddOrder(order));
